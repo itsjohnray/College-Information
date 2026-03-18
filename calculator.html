@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0efea;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .calc {
+      background: #ffffff;
+      border: 0.5px solid rgba(0,0,0,0.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: 280px;
+    }
+    .display {
+      background: #f5f4ef;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      text-align: right;
+    }
+    .expr {
+      font-size: 13px;
+      color: #999;
+      min-height: 18px;
+      font-family: 'Courier New', monospace;
+    }
+    .result {
+      font-size: 32px;
+      font-weight: 500;
+      color: #1a1a1a;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    button {
+      border: 0.5px solid rgba(0,0,0,0.12);
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1a1a1a;
+      font-size: 16px;
+      font-weight: 400;
+      padding: 0;
+      height: 56px;
+      cursor: pointer;
+      transition: background 0.1s, transform 0.08s;
+      font-family: inherit;
+    }
+    button:hover { background: #f5f4ef; }
+    button:active { transform: scale(0.95); }
+    .btn-op {
+      color: #1a56db;
+      font-weight: 500;
+      border-color: rgba(0,0,0,0.2);
+    }
+    .btn-eq {
+      background: #dbeafe;
+      color: #1a56db;
+      border-color: #93c5fd;
+      font-weight: 500;
+    }
+    .btn-eq:hover { opacity: 0.85; }
+    .btn-fn { color: #6b7280; font-size: 14px; }
+    .btn-zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="grid">
+      <button class="btn-fn" onclick="ac()">AC</button>
+      <button class="btn-fn" onclick="toggleSign()">+/-</button>
+      <button class="btn-fn" onclick="percent()">%</button>
+      <button class="btn-op" onclick="op('/')">÷</button>
+
+      <button onclick="digit('7')">7</button>
+      <button onclick="digit('8')">8</button>
+      <button onclick="digit('9')">9</button>
+      <button class="btn-op" onclick="op('*')">×</button>
+
+      <button onclick="digit('4')">4</button>
+      <button onclick="digit('5')">5</button>
+      <button onclick="digit('6')">6</button>
+      <button class="btn-op" onclick="op('-')">−</button>
+
+      <button onclick="digit('1')">1</button>
+      <button onclick="digit('2')">2</button>
+      <button onclick="digit('3')">3</button>
+      <button class="btn-op" onclick="op('+')">+</button>
+
+      <button class="btn-zero" onclick="digit('0')">0</button>
+      <button onclick="dot()">.</button>
+      <button class="btn-eq" onclick="equals()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let cur = '0', prev = '', operator = '', freshResult = false;
+    const R = document.getElementById('result');
+    const E = document.getElementById('expr');
+
+    function display(v) {
+      let s = parseFloat(v).toString();
+      R.textContent = s.length > 12 ? parseFloat(v).toExponential(4) : s;
+    }
+    function digit(d) {
+      if (freshResult) { cur = d; freshResult = false; }
+      else cur = cur === '0' ? d : cur + d;
+      display(cur);
+    }
+    function dot() {
+      if (freshResult) { cur = '0.'; freshResult = false; }
+      else if (!cur.includes('.')) cur += '.';
+      R.textContent = cur;
+    }
+    function op(o) {
+      if (operator && !freshResult) compute();
+      prev = cur; operator = o; freshResult = true;
+      const sym = {'+':'+', '-':'−', '*':'×', '/':'÷'}[o];
+      E.textContent = prev + ' ' + sym;
+    }
+    function compute() {
+      if (!operator || !prev) return;
+      let a = parseFloat(prev), b = parseFloat(cur), res;
+      if (operator === '+') res = a + b;
+      else if (operator === '-') res = a - b;
+      else if (operator === '*') res = a * b;
+      else if (operator === '/') res = b === 0 ? 'Error' : a / b;
+      E.textContent = prev + ' ' + {'+':'+', '-':'−', '*':'×', '/':'÷'}[operator] + ' ' + cur + ' =';
+      cur = res === 'Error' ? 'Error' : String(parseFloat(res.toFixed(10)));
+      operator = ''; prev = ''; freshResult = true;
+      display(cur);
+    }
+    function equals() { compute(); }
+    function ac() { cur = '0'; prev = ''; operator = ''; freshResult = false; E.textContent = ''; R.textContent = '0'; }
+    function toggleSign() { cur = String(parseFloat(cur) * -1); display(cur); }
+    function percent() { cur = String(parseFloat(cur) / 100); display(cur); }
+  </script>
+</body>
+</html>
